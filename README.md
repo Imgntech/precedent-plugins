@@ -1,10 +1,10 @@
 # Precedent plugins
 
-Version 1.2.2. Connects to https://precedent.biz/mcp. Contains skills and remote MCP configuration only. No Python, npm package, local server, credentials, or application source.
+Version 2.0.0. Connects to https://precedent.biz/mcp. Contains skills and remote MCP configuration only. No Python, npm package, local server, credentials, or application source.
 
 ## Install
 
-Add https://github.com/Imgntech/precedent-plugins as a marketplace in your client's plugin settings, then install Precedent. In Claude use Customize → Plugins → Personal → Add marketplace. In Codex use the plugin marketplace controls.
+Add https://github.com/Imgntech/precedent-plugins as a marketplace in your assistant's plugin settings, then install Precedent. In Claude use Customize → Plugins → Personal → Add marketplace. In Codex use the plugin marketplace controls.
 
 CLI equivalents:
 
@@ -20,19 +20,29 @@ Inside Claude Code:
 /plugin install precedent@precedent
 ```
 
-Authorize the plugin's MCP connection in your client, choose your workspace, and start a fresh conversation. Ask: “Set up Precedent for this project. Ask where to record decisions and which area to check for guidance.” The assistant validates your choices and saves a credential-free .precedent.json where project files are available. Without files, choices last for the conversation. Project linking requires a deployment exposing setup_project and get_node_context. If those tools are unavailable, the skill reports that the server needs an update instead of claiming the project is linked.
+Authorise the plugin's MCP connection in your assistant, choose your workspace, and start a fresh conversation. Ask: “Set up Precedent for this project. Ask where to record decisions and which areas, up to three, to check for guidance.” The assistant validates your choices and saves a credential-free .precedent.json where project files are available. Without files, choices last for the conversation. Project linking requires a deployment exposing setup_project and get_area_context. If those tools are unavailable, the skill reports that the server needs an update instead of claiming the project is linked.
+
+## Upgrading from 1.x
+
+This release requires a server exposing setup_project, get_area_context, list_areas and list_types. Update the server first. Refresh the marketplace and plugin, then start a fresh conversation so the assistant reloads its tools and skills.
+
+A version 1 .precedent.json is refused. Ask the assistant to run setup_project again, confirm the recording Area and up to three checking Areas, and save the returned version 2 file. It uses recordAreaId, checkAreaIds and paths[].areaId. Preserve the old file until the replacement is validated; do not just change its version number. setup_project returns the base project choices, not optional path mappings. If the old file has paths, keep each intended glob, validate its former nodeId as an Area ID with get_area_context, and restore the mapping as { glob, areaId } in the new file. Check that the intended changed-file paths still select the same Areas before replacing the old file. Project choices do not grant access, and existing connection permissions still apply.
+
+Update any project-specific instructions or scripts using the old MCP tool and field names. If the project uses the decision-check GitHub Action, pin Imgntech/check-decisions@v2, which reads version 1 and version 2 project files, before or together with its new project file. The plugin update does not update that Action or its GitHub Secret.
+
+This release also lets your assistant confirm, revise, reaffirm, supersede, reverse or archive a decision, or change its owner, when you ask. Each of these changes needs an accepted prompt in your assistant's app. An app that cannot show the prompt is refused and given a link to make the change in the web app. When the app can show it, the same prompt also comes before each draft and other write. An app set to answer prompts by itself accepts them for you, so untick Decide when you connect an assistant that runs unattended. Changing a decision needs the Decide permission, and a connection approved before Decide existed does not have it. Reconnect: remove Precedent in the assistant, connect again, and leave Decide ticked on the approval screen. A workspace administrator can turn this off with Assistants can decide under Settings → Confirmation and sign-offs.
 
 ## Optional reminders
 
-Ask to use the enable-reminders skill in a trusted local project. It explains prompt sharing, checks native MCP hook support, and configures only an explicitly requested project reminder. No hooks run just because you installed the plugin. Chat-only clients use the decision-librarian skill without local hooks.
+Ask to use the enable-reminders skill in a trusted local project. It explains prompt sharing, checks native MCP hook support, and configures only an explicitly requested project reminder. No hooks run just because you installed the plugin. Chat-only assistants use the decision-librarian skill without local hooks.
 
 ## Updates and removal
 
-Use your client's plugin manager to refresh this marketplace and update or uninstall Precedent. Start a fresh session afterwards. Remove any project reminder before uninstalling; it lives in project settings. Uninstalling does not revoke your OAuth grant: revoke unused connections in Precedent Settings → Agents. Keep .precedent.json if you plan to reconnect.
+Use your assistant's plugin manager to refresh this marketplace and update or uninstall Precedent. Start a fresh session afterwards. Remove any project reminder before uninstalling; it lives in project settings. Uninstalling does not revoke your connection: revoke unused connections in Precedent Settings → Assistants. Keep .precedent.json if you plan to reconnect.
 
 ## Moving from a script or manual setup
 
-Use one Precedent connection and one copy of the skill per client. Uninstall the old managed setup with its original client, scope and node options, or remove the manual connection and standalone skill in your client. Remove old Precedent hooks while preserving unrelated entries, then install this plugin and authorize it. Do not delete .precedent.json. Revoke old grants only after checking that no other installation uses them.
+Use one Precedent connection and one copy of the skill per assistant. Uninstall the old managed setup with its original client, scope and node options, or remove the manual connection and standalone skill in your assistant. Remove old Precedent hooks while preserving unrelated entries, then install this plugin and authorise it. Do not delete .precedent.json. Revoke old connections only after checking that no other installation uses them.
 
 Self-hosted users should use their deployment's MCP URL and skill download instead of this package. Full instructions: https://precedent.biz/docs/agents
 
