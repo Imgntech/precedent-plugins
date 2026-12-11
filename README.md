@@ -1,6 +1,6 @@
 # Precedent plugins
 
-Version 2.0.0. Connects to https://precedent.biz/mcp. Contains skills and remote MCP configuration only. No Python, npm package, local server, credentials, or application source.
+Version 4.13.0. Connects to https://precedent.biz/mcp. Contains skills and remote MCP configuration only. No Python, npm package, local server, credentials, or application source.
 
 ## Install
 
@@ -20,7 +20,13 @@ Inside Claude Code:
 /plugin install precedent@precedent
 ```
 
-Authorise the plugin's MCP connection in your assistant, choose your workspace, and start a fresh conversation. Ask: “Set up Precedent for this project. Ask where to record decisions and which areas, up to three, to check for guidance.” The assistant validates your choices and saves a credential-free .precedent.json where project files are available. Without files, choices last for the conversation. Project linking requires a deployment exposing setup_project and get_area_context. If those tools are unavailable, the skill reports that the server needs an update instead of claiming the project is linked.
+With Antigravity CLI:
+
+```sh
+agy plugin install https://github.com/Imgntech/precedent-plugins/tree/main/plugins/precedent
+```
+
+Authorise the plugin's MCP connection in your assistant, choose your workspace, and start a fresh conversation. Ask: “Set up Precedent for this project and load the decisions that apply.” In a git repository that is already recorded, the assistant asks nothing more. If you are the only person in the workspace and it has at most one Area, it adds the repository and records its decisions in that Area, or in a new one named after the repository, once you accept. Otherwise it asks which Areas the repository follows and where its decisions are recorded, and saves a credential-free .precedent.json where project files are available. Without files, choices last for the conversation. Project setup requires a deployment exposing setup_project and get_area_context, and adding a repository also needs add_repository. If setup_project or get_area_context is unavailable, the skill reports that the server needs an update instead of claiming the project is set up.
 
 ## Upgrading from 1.x
 
@@ -30,11 +36,15 @@ A version 1 .precedent.json is refused. Ask the assistant to run setup_project a
 
 Update any project-specific instructions or scripts using the old MCP tool and field names. If the project uses the decision-check GitHub Action, pin Imgntech/check-decisions@v2, which reads version 1 and version 2 project files, before or together with its new project file. The plugin update does not update that Action or its GitHub Secret.
 
-This release also lets your assistant confirm, revise, reaffirm, supersede, reverse or archive a decision, or change its owner, when you ask. Each of these changes needs an accepted prompt in your assistant's app. An app that cannot show the prompt is refused and given a link to make the change in the web app. When the app can show it, the same prompt also comes before each draft and other write. An app set to answer prompts by itself accepts them for you, so untick Decide when you connect an assistant that runs unattended. Changing a decision needs the Decide permission, and a connection approved before Decide existed does not have it. Reconnect: remove Precedent in the assistant, connect again, and leave Decide ticked on the approval screen. A workspace administrator can turn this off with Assistants can decide under Settings → Confirmation and sign-offs.
+This release also lets your assistant approve, revise, reaffirm, supersede, reverse or archive a decision, or change its owner, when you ask. Each of these changes needs an accepted prompt in your assistant's app. An app that cannot show the prompt is refused and given a link to make the change in the web app. When the app can show it, the same prompt also comes before each draft and other write. An app set to answer prompts by itself accepts them for you, so untick Decide when you connect an assistant that runs unattended. Changing a decision needs the Decide permission, and a connection approved before Decide existed does not have it. Reconnect: remove Precedent in the assistant, connect again, and leave Decide ticked on the approval screen. A workspace administrator can turn this off with Assistants can decide under Settings → Approvals. On a decided decision, revising, reaffirming, superseding, reversing and archiving wait for its Areas' approvals unless yours completes them; changing the owner applies at once.
+
+## Upgrading from 2.x
+
+Release the application first. Until you refresh, confirm_decision is gone; approve_decision, ask_for_approval and request_changes replace it.
 
 ## Optional reminders
 
-Ask to use the enable-reminders skill in a trusted local project. It explains prompt sharing, checks native MCP hook support, and configures only an explicitly requested project reminder. No hooks run just because you installed the plugin. Chat-only assistants use the decision-librarian skill without local hooks.
+Ask to use the enable-reminders skill in a trusted local project. It explains prompt sharing, checks native MCP hook support, and configures only an explicitly requested project reminder or session brief hook. No hooks run just because you installed the plugin. Chat-only assistants use the decision-librarian skill without local hooks.
 
 ## Updates and removal
 

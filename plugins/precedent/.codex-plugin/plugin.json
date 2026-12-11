@@ -1,7 +1,7 @@
 {
   "name": "precedent",
-  "version": "2.0.0",
-  "description": "Search your team's decisions, cite their rationale, prepare drafts with agreement, and confirm or change decisions after you accept a prompt.",
+  "version": "4.13.0",
+  "description": "Search your team's decisions, cite their rationale, prepare drafts with agreement, and approve or change decisions after you accept a prompt.",
   "author": {
     "name": "Precedent"
   },
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Precedent",
     "shortDescription": "Your team's decisions, inside your assistant",
-    "longDescription": "Search your team's decisions, cite their rationale, prepare drafts with agreement, and confirm or change decisions after you accept a prompt.",
+    "longDescription": "Search your team's decisions, cite their rationale, prepare drafts with agreement, and approve or change decisions after you accept a prompt.",
     "developerName": "Precedent",
     "category": "Productivity",
     "capabilities": [
