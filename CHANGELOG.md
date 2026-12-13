@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.14.0
+
+- Document decision Tags in the skill: `list_tags`, the `tags` filter on `search_decisions`, and `set_decision_tags`. An Area is a team or domain, never a tag.
+
 ## 4.13.0
 
 - Mention local CLI read and check commands (`precedent search`, `precedent show`, `precedent check`) in the skill.

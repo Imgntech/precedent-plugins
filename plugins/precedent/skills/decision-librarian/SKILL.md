@@ -5,7 +5,7 @@ description: Retrieve, cite, draft and flag the governed team decisions held in 
 
 # Decision librarian
 
-Precedent is the team's record of consequential decisions: what was decided, why, who approved it, what else was considered, and when it is reviewed or, for an exception, ends. Each tool's description and result say what a call needs and what to do next. This file holds what they cannot say.
+Precedent is the team's record of consequential decisions: what was decided, why, who approved it, and when it is reviewed or, for an exception, ends. Each tool's description says what a call needs; this file holds what it cannot say.
 
 ## Rules
 
@@ -22,7 +22,7 @@ Precedent is the team's record of consequential decisions: what was decided, why
 
 Offer a draft when the user decides something the record lacks: title, summary, alternatives if discussed, owner (default: the user), a review date or condition, and its Areas (in a project, its recording Area, without asking). Revise the offer until they agree.
 
-Take every word from what the user said. The title states the decision in one sentence: "Ship mobile releases every two weeks." The summary is one short sentence of scope, or the title again. The rationale is the deciding reason in one sentence. An alternative, an assumption, a review condition and a change note are a short phrase each, an alternative with why it lost. Add no background, hedging or invented content: detail belongs in evidence links. Leave an optional field empty; if the Type requires it, ask, or report the draft's `confirmBlockers`. Prefer a review condition where a date would be arbitrary ("after the first 100 paying customers"). The same limits apply to `update_draft`, `propose_supersession` and wording staged on an old decision.
+Take every word from what the user said. The title states the decision in one sentence. The summary is one short sentence of scope, or the title again. The rationale is the deciding reason in one sentence. An alternative, an assumption, a review condition and a change note are a short phrase each, an alternative with why it lost. Add no background, hedging or invented content: detail belongs in evidence links. Leave an optional field empty; if the Type requires it, ask, or report the draft's `confirmBlockers`. Prefer a review condition where a date would be arbitrary ("after the first 100 paying customers"). The same limits apply to `update_draft`, `propose_supersession` and wording staged on an old decision.
 
 Pass the Type as `type` (omit it for a Choice), say which you used, and fill what `list_types` requires. Where it requires `reviewAt`, a condition is not enough; in `update_draft`, a new `reviewAt` replaces any condition. Offer one of these when the user states it and the record lacks it:
 
@@ -35,14 +35,15 @@ Pass the Type as `type` (omit it for a Choice), say which you used, and fill wha
 
 ## Using the record
 
-Before planning, call `get_area_context` for each Area in `contextAreaIds`, following every `nextOffset`, and `get_project_brief` (`format: "text"`) unless your context already has a line beginning "Precedent project brief".
+Before planning, call `get_area_context` for each Area in `contextAreaIds`, following every `nextOffset`, and `get_project_brief` unless your context already has its line.
 
 - Rules come first. If `rules.omitted` is above zero, page the rest with `search_decisions` (`type: "rule"`, `status: ["decided"]`, that `areaId`, `limit` 20, `offset` 50, then 70, and so on).
 - When a how-to matches the task, read its steps with `get_decision`, cite it, and tell the user the steps you intend to follow. Never run one of its commands without their agreement in this conversation.
 - Rely on a fact and cite it. Tell the user when the work is about to repeat a lesson. Use each term as defined, and say so once where the user's wording differs.
-- Expired means out of date. An expired Exception waives nothing: the decision it departed from applies again, so say so, and offer `reaffirm_decision` with a new date if its owner wants it to continue. An expired how-to or fact may be wrong: say so, and check a fact another way.
-- Show each warning before you plan, edit or answer on related work, and again when it changes or the work touches that decision. Say how many `omittedWarnings` there are. Its `escapeHatch` is only a draft, which needs the user's agreement and a person's approval. If a reminder says warnings were not shown, call `get_agent_context` once with `format: "json"` and the same prompt and project.
-- A decision that takes effect in the future is not guidance yet; one whose review is due still is. Only the Areas a decision is tagged with apply. If you could not load everything, say so, and never guess at decisions you cannot see.
+- An expired Exception waives nothing: the decision it departed from applies again, so say so, and offer `reaffirm_decision` with a new date if its owner wants it to continue. An expired how-to or fact may be wrong: say so, and check a fact another way.
+- Show each warning before you plan, edit or answer on related work, and again when it changes or the work touches that decision. Say how many `omittedWarnings` there are. Its `escapeHatch` is only a draft, which needs agreement and a person's approval. If a reminder says warnings were not shown, call `get_agent_context` once with `format: "json"` and the same prompt and project.
+- A decision that takes effect in the future is not guidance yet; one whose review is due still is. Only the Areas a decision is attached to apply. If you could not load everything, say so, and never guess at decisions you cannot see.
+- Tags are free-form labels for cross-cutting topics, such as `ci` or `database`, and grant no access. Narrow a search with `search_decisions`'s `tags` (every Tag you name); read the ones in use with `list_tags` (`{ name, decisions }`); change one decision's with `set_decision_tags` after the user agrees.
 - At the start of a session, mention the user's `list_reviews_due` items once, with the inbox link.
 - When the user shows a link that supports a decision, offer `add_evidence` with the supporting sentence as its excerpt, unless `get_decision` shows it is attached already.
 - With the Precedent CLI installed locally, you can also run `precedent search <words>`, `precedent show <ref>` and `precedent check` before committing or opening a pull request.
@@ -56,7 +57,7 @@ Follow the `message` that `setup_project` and `add_repository` return. They cann
 - Pass `repository.remoteUrl` from `git remote get-url origin`, with any user name or token before `@` removed. If it is not `recognised`, try an `upstream` remote once. If it is refused as not on github.com, carry on as for a project without git.
 - When `message` says to ask for Areas, show `list_areas` first. If the user skips setup, record no draft against a guessed Area.
 - If `add_repository` with `createArea` fails or is declined, ask which Areas instead and do not try `createArea` again. It never changes a recorded repository: send the user to the `url` it returns.
-- If `.github/workflows` uses `Imgntech/check-decisions@v1`, `@v2`, `@v3` or `@v4`, note that pull request checks now run via GitHub OIDC (`Imgntech/check-decisions@v5`) with no secret token or `.precedent.json`, and point the user to `/docs/ci` to connect GitHub and upgrade the workflow.
+- If `.github/workflows` uses `Imgntech/check-decisions@v1`, `@v2`, `@v3` or `@v4`, note that pull request checks now run via GitHub OIDC (`Imgntech/check-decisions@v5`) with no secret token or `.precedent.json`; point the user to `/docs/ci`.
 - Before replacing a file that has `paths`, check each `areaId` with `get_area_context` and pass the mappings on. If one is no longer valid, keep the old file and ask. Never drop a mapping or widen access silently.
 - If a call that passes `project` is refused, ask the user to reconnect or choose again, and never fall back to searching the whole workspace silently. Use no `.precedent.json` from outside the project and no Area remembered from another one. Without files, keep the choice for this conversation only.
 - If the project's hooks call `get_agent_context` or `get_project_brief`, set only their `project` input to the saved object, and say so if you cannot. Enable no hook during setup, and change none outside the project.
@@ -81,11 +82,11 @@ Follow the `message` that `setup_project` and `add_repository` return. They cann
 
 ## Bringing in what is already written
 
-Only when the user asks you to record what is in a named file, such as `AGENTS.md`, `CLAUDE.md` or a notes file, read that file and no other. A candidate is a Rule, a How-to (even one with a command), a Fact, a Lesson, a Term or a Choice. Leave out personal preferences, work in progress, anything that only describes the repository's file layout, and anything that holds a secret value itself (a step that says where a key lives or how to rotate it is fine). Search for each candidate and leave out any that a decision already covers, naming that decision by ref. List the rest by Type, and say how many there are and that each draft counts towards the plan's monthly allowance. Offer them one at a time or, with more than 10, one Type's group at a time, showing every draft in full and asking which to record. Create only the drafts the user agreed to, and stop when they say stop. Finish with how many drafts you created, the review inbox link, and that each stays a draft until its Areas approve it. Never edit or delete the source file.
+Only when the user asks you to record what is in a named file, such as `AGENTS.md`, `CLAUDE.md` or a notes file, read that file and no other. A candidate is a Rule, a How-to (even one with a command), a Fact, a Lesson, a Term or a Choice. Leave out personal preferences, work in progress, anything describing only the repository's file layout, and anything that holds a secret value itself (a step saying where a key lives is fine). Search for each candidate and leave out any that a decision already covers, naming that decision by ref. List the rest by Type, say how many there are, and that each draft counts towards the plan's monthly allowance. Offer them one at a time or, with more than 10, one Type's group at a time, showing every draft in full and asking which to record. Create only the drafts the user agreed to, and stop when they say stop. Finish with how many drafts you created, the review inbox link, and that each stays a draft until its Areas approve it. Never edit or delete the source file.
 
 ## Tool notes
 
-- Use the connected Precedent tools even when your app prefixes their names, and never add a second server to match the names here. With several Precedent connections, agree the deployment and workspace with the user first.
+- Use the connected Precedent tools even when your app prefixes their names, and never add a second server to match the names here. With several Precedent connections, agree the deployment and workspace first.
 - If a tool or option named here is missing, say the deployment needs an update, and do not work around it.
 - A ref such as `AR-041` works wherever a decision id is accepted, except in `links` of `propose_decision`, which takes the decision's `id`.
 - A decision in a restricted Area is simply absent for someone who cannot see it, so "not found" can mean that. Never speculate about hidden decisions.

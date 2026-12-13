@@ -1,6 +1,6 @@
 # Precedent plugins
 
-Version 4.13.0. Connects to https://precedent.biz/mcp. Contains skills and remote MCP configuration only. No Python, npm package, local server, credentials, or application source.
+Version 4.14.0. Connects to https://precedent.biz/mcp. Contains skills and remote MCP configuration only. No Python, npm package, local server, credentials, or application source.
 
 ## Install
 
