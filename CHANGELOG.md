@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.15.0
+
+- A repository can follow up to 10 Areas for all its files, up from 3. `setup_project` and `add_repository` accept up to 10 `checkAreaIds`.
+
 ## 4.14.0
 
 - Document decision Tags in the skill: `list_tags`, the `tags` filter on `search_decisions`, and `set_decision_tags`. An Area is a team or domain, never a tag.
